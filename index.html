@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIE Community – The Indian Expedition</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #f5f0e8;
+    --forest: #2d4a3e;
+    --gold: #c8a96e;
+    --sand: #e8d5b0;
+    --ink: #1a1a2e;
+    --mist: rgba(245,240,232,0.07);
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--cream);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS ── */
+  #hero-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.4rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(26,26,46,0.9) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .logo-circle {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(200,169,110,0.08);
+    overflow: hidden;
+  }
+
+  .logo-circle svg { width: 28px; height: 28px; }
+
+  .logo-text {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--cream);
+    letter-spacing: 0.04em;
+  }
+
+  .logo-sub {
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  nav ul {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  nav a {
+    color: rgba(245,240,232,0.7);
+    text-decoration: none;
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  nav a:hover { color: var(--gold); }
+
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold) !important;
+    padding: 0.5rem 1.4rem;
+    border-radius: 2px;
+    transition: background 0.3s, color 0.3s !important;
+  }
+
+  .nav-cta:hover {
+    background: var(--gold) !important;
+    color: var(--ink) !important;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 2rem;
+  }
+
+  .hero-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 8vw, 7.5rem);
+    line-height: 1.0;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-tagline {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    color: rgba(245,240,232,0.6);
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 3rem;
+    display: flex;
+    gap: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.95s forwards;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    padding: 0.9rem 2.4rem;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(200,169,110,0.35);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid rgba(245,240,232,0.35);
+    padding: 0.9rem 2.4rem;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: border-color 0.2s, color 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 1.4s forwards;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  .scroll-text {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ── PHILOSOPHY ── */
+  #philosophy {
+    padding: 8rem 3rem;
+    background: rgba(26,26,46,0.85);
+    backdrop-filter: blur(20px);
+  }
+
+  .section-rule {
+    width: 48px;
+    height: 1px;
+    background: var(--gold);
+    margin: 0 auto 1.5rem;
+  }
+
+  .section-label {
+    text-align: center;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    text-align: center;
+    color: var(--cream);
+    margin-bottom: 3rem;
+    line-height: 1.2;
+  }
+
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .pillar {
+    background: rgba(245,240,232,0.03);
+    border: 1px solid rgba(200,169,110,0.12);
+    padding: 3rem 2.5rem;
+    text-align: center;
+    transition: background 0.35s, border-color 0.35s;
+  }
+
+  .pillar:hover {
+    background: rgba(200,169,110,0.07);
+    border-color: rgba(200,169,110,0.3);
+  }
+
+  .pillar-icon {
+    font-size: 2.4rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .pillar h3 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--cream);
+    margin-bottom: 0.8rem;
+  }
+
+  .pillar p {
+    font-size: 0.88rem;
+    color: rgba(245,240,232,0.55);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  /* ── DESTINATIONS ── */
+  #destinations {
+    padding: 8rem 3rem;
+    background: rgba(20,20,38,0.9);
+    backdrop-filter: blur(30px);
+  }
+
+  .destinations-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .dest-card {
+    position: relative;
+    height: 380px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .dest-card:first-child {
+    grid-row: span 2;
+    height: 100%;
+  }
+
+  .dest-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.7s ease;
+    filter: brightness(0.55);
+  }
+
+  .dest-card:hover .dest-bg {
+    transform: scale(1.06);
+    filter: brightness(0.7);
+  }
+
+  .dest-info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 2rem 1.8rem;
+    background: linear-gradient(to top, rgba(26,26,46,0.9) 0%, transparent 100%);
+  }
+
+  .dest-tag {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .dest-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--cream);
+  }
+
+  .dest-card:first-child .dest-name { font-size: 2.2rem; }
+
+  .dest-desc {
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.6);
+    margin-top: 0.4rem;
+    font-weight: 300;
+  }
+
+  /* ── EXPERIENCE ── */
+  #experience {
+    padding: 8rem 3rem;
+    background: rgba(26,26,46,0.88);
+    backdrop-filter: blur(20px);
+  }
+
+  .experience-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .experience-left h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    line-height: 1.2;
+    color: var(--cream);
+    margin-bottom: 1.5rem;
+  }
+
+  .experience-left h2 em { font-style: italic; color: var(--gold); }
+
+  .experience-left p {
+    font-size: 0.9rem;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.9;
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 3rem;
+    margin-top: 2rem;
+  }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: rgba(245,240,232,0.5);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+  }
+
+  .canvas-3d-wrapper {
+    height: 420px;
+    border: 1px solid rgba(200,169,110,0.12);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  #mini-canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── STORIES ── */
+  #stories {
+    padding: 8rem 3rem;
+    background: rgba(20,20,38,0.93);
+    backdrop-filter: blur(30px);
+  }
+
+  .stories-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .story-card {
+    background: rgba(245,240,232,0.03);
+    border: 1px solid rgba(200,169,110,0.1);
+    padding: 2rem 1.8rem;
+    border-radius: 2px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .story-card:hover {
+    border-color: rgba(200,169,110,0.3);
+    transform: translateY(-4px);
+  }
+
+  .story-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--forest));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--cream);
+    margin-bottom: 1rem;
+  }
+
+  .story-quote {
+    font-size: 0.88rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.8;
+    font-weight: 300;
+    font-style: italic;
+    margin-bottom: 1.2rem;
+  }
+
+  .story-author {
+    font-size: 0.78rem;
+    color: var(--gold);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .story-trip {
+    font-size: 0.72rem;
+    color: rgba(245,240,232,0.35);
+    margin-top: 0.2rem;
+  }
+
+  /* ── INSTAGRAM ── */
+  #connect {
+    padding: 7rem 3rem;
+    text-align: center;
+    background: rgba(26,26,46,0.9);
+    backdrop-filter: blur(25px);
+  }
+
+  .connect-inner {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .connect-inner p {
+    font-size: 0.9rem;
+    color: rgba(245,240,232,0.55);
+    line-height: 1.9;
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+  }
+
+  .insta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 0.9rem 2.4rem;
+    border-radius: 2px;
+    text-decoration: none;
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .insta-link:hover {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .insta-link svg { width: 18px; height: 18px; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 10;
+    padding: 3rem;
+    background: rgba(14,14,26,0.98);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-left {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-left span {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: rgba(245,240,232,0.35);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .footer-right {
+    font-size: 0.75rem;
+    color: rgba(245,240,232,0.25);
+    text-align: right;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; }
+    50%       { opacity: 1; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav ul { display: none; }
+    .pillars { grid-template-columns: 1fr; }
+    .destinations-grid { grid-template-columns: 1fr; }
+    .dest-card:first-child { height: 380px; }
+    .experience-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .stories-row { grid-template-columns: 1fr; }
+    .canvas-3d-wrapper { height: 280px; }
+    nav { padding: 1.4rem 1.5rem; }
+    #philosophy, #destinations, #experience, #stories, #connect { padding: 5rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── BACKGROUND 3D CANVAS ── -->
+<canvas id="hero-canvas"></canvas>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-circle">
+      <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M30 8 C18 8, 10 18, 10 30 C10 42, 18 52, 30 52 C42 52, 50 42, 50 30 C50 18, 42 8, 30 8Z" stroke="#c8a96e" stroke-width="1.2" fill="none"/>
+        <path d="M15 30 Q22 18, 30 22 Q38 26, 45 30" stroke="#c8a96e" stroke-width="1.2" fill="none"/>
+        <path d="M30 8 L30 52" stroke="#c8a96e" stroke-width="0.8" opacity="0.4"/>
+        <path d="M12 22 Q30 28, 48 22" stroke="#c8a96e" stroke-width="0.7" fill="none" opacity="0.5"/>
+        <path d="M10 30 Q30 36, 50 30" stroke="#c8a96e" stroke-width="0.7" fill="none" opacity="0.5"/>
+        <circle cx="30" cy="30" r="3" fill="#c8a96e"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">tie.community</div>
+      <div class="logo-sub">The Indian Expedition</div>
+    </div>
+  </a>
+  <ul>
+    <li><a href="#destinations">Expeditions</a></li>
+    <li><a href="#experience">About</a></li>
+    <li><a href="#stories">Stories</a></li>
+    <li><a href="https://instagram.com/tie.community" target="_blank" class="nav-cta">Instagram</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <p class="hero-label">The Indian Expedition</p>
+  <h1 class="hero-title">
+    Experiences<br>over <em>Destination</em>
+  </h1>
+  <p class="hero-tagline">Strangers to travel buddies — welcome to TIE.community</p>
+  <div class="hero-actions">
+    <a href="#destinations" class="btn-primary">Explore Expeditions</a>
+    <a href="https://instagram.com/tie.community" target="_blank" class="btn-outline">Follow Journey</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-text">Scroll</div>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── PHILOSOPHY ── -->
+<section id="philosophy">
+  <div class="section-rule"></div>
+  <p class="section-label">Our Philosophy</p>
+  <h2 class="section-title">Why we <em>wander</em></h2>
+  <div class="pillars">
+    <div class="pillar">
+      <div class="pillar-icon">🌄</div>
+      <h3>Experiences First</h3>
+      <p>We don't chase postcard spots. We chase the feeling — the campfire stories, the unexpected detours, the moments that become part of who you are.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🤝</div>
+      <h3>Community Bonds</h3>
+      <p>Solo traveller or group adventurer, you arrive a stranger and leave with a tribe. TIE connects souls who share the same restlessness.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🗺️</div>
+      <h3>Uncharted India</h3>
+      <p>From the snowy passes of J&K to the coastal lanes of Konkan — we take you to the India that guidebooks quietly skip.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── DESTINATIONS ── -->
+<section id="destinations">
+  <div class="section-rule"></div>
+  <p class="section-label">Expeditions</p>
+  <h2 class="section-title">Where will you <em>go?</em></h2>
+  <div class="destinations-grid">
+    <div class="dest-card">
+      <div class="dest-bg" style="background-image: url('https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&q=80')"></div>
+      <div class="dest-info">
+        <div class="dest-tag">Himachal Pradesh</div>
+        <div class="dest-name">Himachal</div>
+        <div class="dest-desc">Mountain meadows, pine forests & altitude lakes</div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <div class="dest-bg" style="background-image: url('https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&q=80')"></div>
+      <div class="dest-info">
+        <div class="dest-tag">Rajasthan</div>
+        <div class="dest-name">Taj & Beyond</div>
+        <div class="dest-desc">Marble wonders & living heritage</div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <div class="dest-bg" style="background-image: url('https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&q=80')"></div>
+      <div class="dest-info">
+        <div class="dest-tag">Maharashtra</div>
+        <div class="dest-name">Konkan</div>
+        <div class="dest-desc">Cliffside forts & monsoon coastline</div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <div class="dest-bg" style="background-image: url('https://images.unsplash.com/photo-1579539885219-f454e8cbf574?w=800&q=80')"></div>
+      <div class="dest-info">
+        <div class="dest-tag">Jammu & Kashmir</div>
+        <div class="dest-name">J&K</div>
+        <div class="dest-desc">Snow valleys & frozen landscapes</div>
+      </div>
+    </div>
+    <div class="dest-card">
+      <div class="dest-bg" style="background-image: url('https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&q=80')"></div>
+      <div class="dest-info">
+        <div class="dest-tag">Cross-Border</div>
+        <div class="dest-name">UK · India</div>
+        <div class="dest-desc">Where cultures collide & blend</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── EXPERIENCE ── -->
+<section id="experience">
+  <div class="experience-inner">
+    <div class="experience-left">
+      <h2>Travel as <em>transformation,</em> not tourism</h2>
+      <p>TIE Community was built on one belief: the right journey, with the right people, can change you. We curate immersive expeditions across India — not just itineraries, but initiations into a deeper way of seeing this land.</p>
+      <p>Whether it's a sunrise above 4,000m or a late-night chai with a stranger-turned-friend, every detail is designed to strip away the ordinary.</p>
+      <div class="stats-row">
+        <div>
+          <div class="stat-num">67+</div>
+          <div class="stat-label">Expeditions</div>
+        </div>
+        <div>
+          <div class="stat-num">371</div>
+          <div class="stat-label">Community</div>
+        </div>
+        <div>
+          <div class="stat-num">6</div>
+          <div class="stat-label">Regions</div>
+        </div>
+      </div>
+    </div>
+    <div class="canvas-3d-wrapper">
+      <canvas id="mini-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ── STORIES ── -->
+<section id="stories">
+  <div class="section-rule"></div>
+  <p class="section-label">Traveller Stories</p>
+  <h2 class="section-title">Told by those who <em>wandered</em></h2>
+  <div class="stories-row">
+    <div class="story-card">
+      <div class="story-avatar">R</div>
+      <p class="story-quote">"I booked alone and left with five lifelong friends. The Himachal trip was more than mountains — it was a reset I didn't know I needed."</p>
+      <div class="story-author">Rishab G.</div>
+      <div class="story-trip">Himachal Expedition, 2024</div>
+    </div>
+    <div class="story-card">
+      <div class="story-avatar">T</div>
+      <p class="story-quote">"TIE doesn't do ordinary. They took us to corners of Konkan that even locals forget exist. The sunsets were unreal."</p>
+      <div class="story-author">Tushar B.</div>
+      <div class="story-trip">Konkan Coastal, 2024</div>
+    </div>
+    <div class="story-card">
+      <div class="story-avatar">A</div>
+      <p class="story-quote">"J&K in winter sounded reckless. TIE made it feel inevitable. The frozen landscapes, the warmth of the group — pure magic."</p>
+      <div class="story-author">Anika S.</div>
+      <div class="story-trip">J&K Winter, 2025</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONNECT ── -->
+<section id="connect">
+  <div class="connect-inner">
+    <div class="section-rule"></div>
+    <p class="section-label">Join the Journey</p>
+    <h2 class="section-title">Find us on <em>Instagram</em></h2>
+    <p>Our expeditions live on Instagram — real moments, real people, real India. Follow @tie.community and DM us to join the next adventure.</p>
+    <a href="https://instagram.com/tie.community" target="_blank" class="insta-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="2" y="2" width="20" height="20" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+      @tie.community
+    </a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-left">
+    tie.community
+    <span>The Indian Expedition</span>
+  </div>
+  <div class="footer-right">
+    Experiences over destination<br>
+    Strangers to travel buddies 🏕
+  </div>
+</footer>
+
+<!-- ── THREE.JS ── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ════════════════════════════════════════════
+   HERO BACKGROUND — floating mountain terrain
+════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x0a0a1a, 1);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 3, 14);
+  camera.lookAt(0, 0, 0);
+
+  // ── Starfield ──
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 1800;
+  const starPos = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount * 3; i++) {
+    starPos[i] = (Math.random() - 0.5) * 200;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xfaf5e8, size: 0.12, transparent: true, opacity: 0.75 });
+  scene.add(new THREE.Points(starGeo, starMat));
+
+  // ── Mountain terrain ──
+  function createMountain(offsetX, offsetZ, color, opacity) {
+    const geo = new THREE.PlaneGeometry(28, 14, 80, 80);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getY(i);
+      const peak = Math.exp(-(x * x) / 18) * 5.5;
+      const ridge1 = Math.exp(-((x - 3) * (x - 3)) / 8) * 3.2;
+      const ridge2 = Math.exp(-((x + 4) * (x + 4)) / 10) * 2.5;
+      const noise = Math.sin(x * 2.1 + z * 1.7) * 0.3 + Math.sin(x * 4.3 - z * 3.1) * 0.15;
+      pos.setZ(i, peak + ridge1 + ridge2 + noise);
+    }
+    geo.computeVertexNormals();
+
+    const mat = new THREE.MeshStandardMaterial({
+      color: color,
+      transparent: true,
+      opacity: opacity,
+      wireframe: false,
+      roughness: 0.95,
+      metalness: 0.05,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(offsetX, -1.5, offsetZ);
+    return mesh;
+  }
+
+  // Back mountains
+  scene.add(createMountain(-3, -4, 0x1a2d4a, 0.9));
+  scene.add(createMountain(6, -6, 0x0f1e38, 0.85));
+  scene.add(createMountain(-8, -7, 0x152640, 0.75));
+
+  // Front range (wireframe glow)
+  const frontGeo = new THREE.PlaneGeometry(32, 12, 60, 60);
+  const fPos = frontGeo.attributes.position;
+  for (let i = 0; i < fPos.count; i++) {
+    const x = fPos.getX(i);
+    const z = fPos.getY(i);
+    const h = Math.exp(-(x * x) / 20) * 4 + Math.exp(-((x + 5) * (x + 5)) / 12) * 2.8 + Math.sin(x * 3 + z * 2) * 0.25;
+    fPos.setZ(i, h);
+  }
+  frontGeo.computeVertexNormals();
+  const wireMat = new THREE.MeshBasicMaterial({ color: 0xc8a96e, wireframe: true, transparent: true, opacity: 0.08 });
+  const frontWire = new THREE.Mesh(frontGeo, wireMat);
+  frontWire.rotation.x = -Math.PI / 2;
+  frontWire.position.set(0, -1, 2);
+  scene.add(frontWire);
+
+  // ── Ambient + Directional lights ──
+  scene.add(new THREE.AmbientLight(0x334466, 1.5));
+  const dir = new THREE.DirectionalLight(0xc8a96e, 2.5);
+  dir.position.set(5, 10, 8);
+  scene.add(dir);
+  const rim = new THREE.DirectionalLight(0x4466aa, 1.2);
+  rim.position.set(-8, 4, -5);
+  scene.add(rim);
+
+  // ── Fog ──
+  scene.fog = new THREE.FogExp2(0x0a0a1a, 0.025);
+
+  // ── Floating particles (fireflies) ──
+  const fireGeo = new THREE.BufferGeometry();
+  const fCount = 120;
+  const fPos2 = new Float32Array(fCount * 3);
+  for (let i = 0; i < fCount; i++) {
+    fPos2[i * 3]     = (Math.random() - 0.5) * 30;
+    fPos2[i * 3 + 1] = Math.random() * 6 - 1;
+    fPos2[i * 3 + 2] = (Math.random() - 0.5) * 20;
+  }
+  fireGeo.setAttribute('position', new THREE.BufferAttribute(fPos2, 3));
+  const fireMat = new THREE.PointsMaterial({ color: 0xffdd88, size: 0.08, transparent: true, opacity: 0.9 });
+  const fireflies = new THREE.Points(fireGeo, fireMat);
+  scene.add(fireflies);
+
+  // ── Mouse parallax ──
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  // ── Scroll ──
+  let scrollY = 0;
+  window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+  // ── Resize ──
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.006;
+
+    camera.position.x += (mouseX * 1.5 - camera.position.x) * 0.04;
+    camera.position.y += (-mouseY * 0.8 + 3 - camera.position.y) * 0.04;
+    camera.position.z = 14 + scrollY * 0.003;
+    camera.lookAt(0, 0, 0);
+
+    // Animate fireflies
+    const fp = fireflies.geometry.attributes.position;
+    for (let i = 0; i < fCount; i++) {
+      fp.setY(i, fp.getY(i) + Math.sin(t + i * 0.7) * 0.004);
+      fp.setX(i, fp.getX(i) + Math.sin(t * 0.4 + i * 0.3) * 0.002);
+    }
+    fp.needsUpdate = true;
+    fireMat.opacity = 0.6 + Math.sin(t * 2) * 0.3;
+
+    frontWire.rotation.z = Math.sin(t * 0.2) * 0.003;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+/* ════════════════════════════════════════════
+   MINI 3D GLOBE — About section
+════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('mini-canvas');
+  if (!canvas) return;
+  const W = canvas.parentElement.offsetWidth;
+  const H = canvas.parentElement.offsetHeight;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W, H);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, W / H, 0.1, 100);
+  camera.position.set(0, 0, 3.8);
+
+  // Globe
+  const globeGeo = new THREE.SphereGeometry(1.4, 48, 48);
+  const globeMat = new THREE.MeshStandardMaterial({
+    color: 0x1a2d4a,
+    roughness: 0.8,
+    metalness: 0.1,
+    transparent: true,
+    opacity: 0.9,
+  });
+  const globe = new THREE.Mesh(globeGeo, globeMat);
+  scene.add(globe);
+
+  // Wireframe overlay
+  const wireGeo = new THREE.SphereGeometry(1.42, 24, 24);
+  const wireMat = new THREE.MeshBasicMaterial({ color: 0xc8a96e, wireframe: true, transparent: true, opacity: 0.12 });
+  scene.add(new THREE.Mesh(wireGeo, wireMat));
+
+  // Outer glow ring
+  const ringGeo = new THREE.TorusGeometry(1.65, 0.006, 8, 120);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xc8a96e, transparent: true, opacity: 0.5 });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = Math.PI / 2.4;
+  scene.add(ring);
+
+  const ring2 = ring.clone();
+  ring2.rotation.x = Math.PI / 3;
+  ring2.rotation.z = Math.PI / 5;
+  scene.add(ring2);
+
+  // Location dots for Indian destinations
+  const locations = [
+    { lat: 32.0, lon: 77.0 },  // Himachal
+    { lat: 27.2, lon: 78.0 },  // Taj
+    { lat: 17.0, lon: 73.5 },  // Konkan
+    { lat: 34.0, lon: 75.0 },  // J&K
+    { lat: 19.0, lon: 72.8 },  // Mumbai
+  ];
+
+  locations.forEach(({ lat, lon }) => {
+    const phi = (90 - lat) * (Math.PI / 180);
+    const theta = (lon + 0) * (Math.PI / 180);
+    const r = 1.45;
+    const x = r * Math.sin(phi) * Math.cos(theta);
+    const y = r * Math.cos(phi);
+    const z = r * Math.sin(phi) * Math.sin(theta);
+
+    const dotGeo = new THREE.SphereGeometry(0.03, 8, 8);
+    const dotMat = new THREE.MeshBasicMaterial({ color: 0xc8a96e });
+    const dot = new THREE.Mesh(dotGeo, dotMat);
+    dot.position.set(x, y, z);
+    globe.add(dot);
+
+    // Pulse ring
+    const pGeo = new THREE.RingGeometry(0.04, 0.07, 16);
+    const pMat = new THREE.MeshBasicMaterial({ color: 0xc8a96e, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+    const pulse = new THREE.Mesh(pGeo, pMat);
+    pulse.position.set(x, y, z);
+    pulse.lookAt(0, 0, 0);
+    globe.add(pulse);
+  });
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0x334466, 2));
+  const d = new THREE.DirectionalLight(0xc8a96e, 3);
+  d.position.set(5, 5, 5);
+  scene.add(d);
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.008;
+    globe.rotation.y = t * 0.3;
+    ring.rotation.z = t * 0.1;
+    ring2.rotation.y = -t * 0.15;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
